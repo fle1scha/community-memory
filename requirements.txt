@@ -1,0 +1,6 @@
+
+pillow>=10
+pygame-ce>=2.5
+opencv-python>=4.9
+sounddevice>=0.4
+numpy>=1.26
