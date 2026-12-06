@@ -1,6 +1,9 @@
-
+# One file for the Mac and the Raspberry Pi; markers pick per-platform packages.
+# On the Pi, create the venv with --system-site-packages so it uses these apt
+# packages: python3-spidev python3-gpiozero python3-lgpio, plus libportaudio2.
 pillow>=10
-pygame-ce>=2.5
-opencv-python>=4.9
+opencv-python-headless>=4.9
 sounddevice>=0.4
 numpy>=1.26
+pygame-ce>=2.5; sys_platform == "darwin"
+waveshare-epd @ git+https://github.com/waveshareteam/e-Paper.git#subdirectory=RaspberryPi_JetsonNano/python ; sys_platform == "linux"

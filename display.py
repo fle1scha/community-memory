@@ -1,4 +1,6 @@
 
+import os
+
 from PIL import Image
 
 
@@ -37,3 +39,28 @@ class WindowDisplay(Display):
                     pygame.quit()
                     return
             pygame.time.wait(50)
+
+
+class EpaperDisplay(Display):
+    """Waveshare 7.5" V2 e-paper on a Raspberry Pi."""
+
+    def __init__(self) -> None:
+        from waveshare_epd import epd7in5_V2
+
+        self._epd = epd7in5_V2.EPD()
+
+    def show(self, image: Image.Image) -> None:
+        # Sleep after each refresh: leaving the panel powered can damage it.
+        self._epd.init()
+        self._epd.display(self._epd.getbuffer(image))
+        self._epd.sleep()
+
+
+def from_env() -> Display:
+    """Pick the display from CMT_DISPLAY: "window" (default) or "epaper"."""
+    name = os.environ.get("CMT_DISPLAY", "window")
+    if name == "window":
+        return WindowDisplay()
+    if name == "epaper":
+        return EpaperDisplay()
+    raise ValueError(f"Unknown CMT_DISPLAY: {name!r}")

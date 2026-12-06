@@ -5,7 +5,7 @@ import playback
 import render
 import search
 import tags
-from display import WindowDisplay
+import display as displays
 from search import AUDIO
 
 KEYWORDS = ("text", "photo", "record")
@@ -67,7 +67,7 @@ def create(conn, keyword: str) -> None:
 def main() -> None:
     conn = db.connect()
     db.migrate(conn)
-    display = WindowDisplay()
+    display = displays.from_env()
 
     while True:
         try:
