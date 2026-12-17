@@ -1,3 +1,7 @@
+import select
+import sys
+import time
+
 import capture
 import db
 import entries
@@ -9,6 +13,25 @@ import display as displays
 from search import AUDIO
 
 KEYWORDS = ("text", "photo", "record")
+
+# How long "no tags found" stays on the screen.
+NOT_FOUND_SECONDS = 2
+
+# Clear the screen after this long without input, so an image doesn't stay on the e-paper.
+IDLE_CLEAR_SECONDS = 300
+
+
+def read_line(prompt: str, timeout: float | None) -> str | None:
+    """Like input(), but returns None if nothing is typed within timeout seconds."""
+    print(prompt, end="", flush=True)
+    ready, _, _ = select.select([sys.stdin], [], [], timeout)
+    if not ready:
+        print()
+        return None
+    line = sys.stdin.readline()
+    if not line:
+        raise EOFError
+    return line.rstrip("\n")
 
 
 def ask_text() -> str:
@@ -68,12 +91,18 @@ def main() -> None:
     conn = db.connect()
     db.migrate(conn)
     display = displays.from_env()
+    showing = False
 
     while True:
         try:
-            word = input("> ").strip()
+            line = read_line("> ", IDLE_CLEAR_SECONDS if showing else None)
         except (EOFError, KeyboardInterrupt):
             break
+        if line is None:
+            display.clear()
+            showing = False
+            continue
+        word = line.strip()
         if not word:
             break
         if word.lower() in KEYWORDS:
@@ -82,6 +111,11 @@ def main() -> None:
         entry = search.find(conn, word)
         if entry is None:
             print("nothing found")
+            display.show_partial(render.render_message("no tags found"))
+            time.sleep(NOT_FOUND_SECONDS)
+            display.show_partial(render.blank())
+            # Partial refreshes leave ghosting; let the idle timer do a full clear.
+            showing = True
             continue
         if entry["medium"] == AUDIO:
             try:
@@ -95,6 +129,7 @@ def main() -> None:
             print(f"Found an entry ({entry['medium']}), but it can't be shown yet.")
             continue
         display.show(image)
+        showing = True
 
 
 if __name__ == "__main__":

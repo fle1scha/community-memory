@@ -8,6 +8,13 @@ class Display:
     def show(self, image: Image.Image) -> None:
         raise NotImplementedError
 
+    def show_partial(self, image: Image.Image) -> None:
+        """Show quickly, without a full refresh. Defaults to show()."""
+        self.show(image)
+
+    def clear(self) -> None:
+        raise NotImplementedError
+
 
 class WindowDisplay(Display):
     """Stands in for the Waveshare on a desktop: shows the image in a window."""
@@ -29,6 +36,13 @@ class WindowDisplay(Display):
         self._screen.blit(surface, (0, 0))
         pygame.display.flip()
         pygame.event.pump()
+
+    def clear(self) -> None:
+        if self._screen is None:
+            return
+        self._screen.fill((255, 255, 255))
+        self._pygame.display.flip()
+        self._pygame.event.pump()
 
     def wait(self) -> None:
         """Keep the window open until it is closed."""
@@ -53,6 +67,18 @@ class EpaperDisplay(Display):
         # Sleep after each refresh: leaving the panel powered can damage it.
         self._epd.init()
         self._epd.display(self._epd.getbuffer(image))
+        self._epd.sleep()
+
+    def show_partial(self, image: Image.Image) -> None:
+        # No flashing and much faster, but leaves faint ghosting until the next full refresh.
+        epd = self._epd
+        epd.init_part()
+        epd.display_Partial(epd.getbuffer(image), 0, 0, epd.width, epd.height)
+        epd.sleep()
+
+    def clear(self) -> None:
+        self._epd.init()
+        self._epd.Clear()
         self._epd.sleep()
 
 

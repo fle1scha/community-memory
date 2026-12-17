@@ -35,10 +35,21 @@ def find(conn: sqlite3.Connection, tag: str) -> dict | None:
 
     entry_id, medium, created_at = entry
     content = conn.execute(CONTENT_QUERIES[medium], (entry_id,)).fetchone()
+    tag_rows = conn.execute(
+        """
+        SELECT t.name
+        FROM entry_tags et
+        JOIN tags t ON t.id = et.tag_id
+        WHERE et.entry_id = ?
+        ORDER BY et.rowid
+        """,
+        (entry_id,),
+    ).fetchall()
 
     return {
         "id": entry_id,
         "medium": medium,
         "created_at": created_at,
         "content": content,
+        "tags": [name for (name,) in tag_rows],
     }
