@@ -1,5 +1,6 @@
 
 import os
+import time
 
 from PIL import Image
 
@@ -8,9 +9,11 @@ class Display:
     def show(self, image: Image.Image) -> None:
         raise NotImplementedError
 
-    def show_partial(self, image: Image.Image) -> None:
-        """Show quickly, without a full refresh. Defaults to show()."""
+    def show_briefly(self, image: Image.Image, seconds: float) -> None:
+        """Show image for this many seconds, then leave the screen blank."""
         self.show(image)
+        time.sleep(seconds)
+        self.show(Image.new("1", image.size, 1))
 
     def clear(self) -> None:
         raise NotImplementedError
@@ -69,11 +72,16 @@ class EpaperDisplay(Display):
         self._epd.display(self._epd.getbuffer(image))
         self._epd.sleep()
 
-    def show_partial(self, image: Image.Image) -> None:
-        # No flashing and much faster, but leaves faint ghosting until the next full refresh.
+    def show_briefly(self, image: Image.Image, seconds: float) -> None:
+        # Partial refresh: no flashing and much faster, but leaves faint ghosting
+        # until the next full refresh. The panel stays awake throughout, because
+        # the driver's sleep() takes over 2 seconds.
         epd = self._epd
         epd.init_part()
         epd.display_Partial(epd.getbuffer(image), 0, 0, epd.width, epd.height)
+        time.sleep(seconds)
+        blank = Image.new("1", image.size, 1)
+        epd.display_Partial(epd.getbuffer(blank), 0, 0, epd.width, epd.height)
         epd.sleep()
 
     def clear(self) -> None:

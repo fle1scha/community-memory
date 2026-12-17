@@ -1,0 +1,27 @@
+# Runs the terminal on the Pi's console (tty1) at boot, so a keyboard plugged
+# into the Pi types into it. Install:
+#   sudo cp deploy/community-memory.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now community-memory
+[Unit]
+Description=Community Memory Terminal
+After=multi-user.target
+Conflicts=getty@tty1.service
+
+[Service]
+User=atf
+WorkingDirectory=/home/atf/community-memory
+Environment=CMT_DISPLAY=epaper
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/atf/community-memory/.venv/bin/python app.py
+StandardInput=tty
+StandardOutput=tty
+StandardError=journal
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

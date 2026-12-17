@@ -1,6 +1,5 @@
 import select
 import sys
-import time
 
 import capture
 import db
@@ -111,9 +110,7 @@ def main() -> None:
         entry = search.find(conn, word)
         if entry is None:
             print("nothing found")
-            display.show_partial(render.render_message("no tags found"))
-            time.sleep(NOT_FOUND_SECONDS)
-            display.show_partial(render.blank())
+            display.show_briefly(render.render_message("no tags found"), NOT_FOUND_SECONDS)
             # Partial refreshes leave ghosting; let the idle timer do a full clear.
             showing = True
             continue
