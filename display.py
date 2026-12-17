@@ -5,6 +5,10 @@ import time
 from PIL import Image
 
 
+# The Waveshare 7.5" V2 panel.
+SIZE = (800, 480)
+
+
 class Display:
     def show(self, image: Image.Image) -> None:
         raise NotImplementedError
@@ -17,6 +21,14 @@ class Display:
 
     def clear(self) -> None:
         raise NotImplementedError
+
+    def flash(self, times: int = 1) -> None:
+        """Flash the whole screen, ending blank. Mimics the e-paper's full refresh."""
+        for _ in range(times):
+            self.show(Image.new("1", SIZE, 0))
+            time.sleep(0.3)
+            self.show(Image.new("1", SIZE, 1))
+            time.sleep(0.3)
 
 
 class WindowDisplay(Display):
@@ -87,6 +99,13 @@ class EpaperDisplay(Display):
     def clear(self) -> None:
         self._epd.init()
         self._epd.Clear()
+        self._epd.sleep()
+
+    def flash(self, times: int = 1) -> None:
+        # Each full refresh flashes the panel black and white before settling.
+        self._epd.init()
+        for _ in range(times):
+            self._epd.Clear()
         self._epd.sleep()
 
 

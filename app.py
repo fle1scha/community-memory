@@ -1,3 +1,4 @@
+import os
 import select
 import sys
 
@@ -11,7 +12,13 @@ import tags
 import display as displays
 from search import AUDIO
 
-KEYWORDS = ("text", "photo", "record")
+KEYWORDS = ("text",)
+
+# Not available yet: these count as invalid input.
+UNAVAILABLE = ("photo", "record")
+
+# Set in the boot service. Running solo, an empty line is invalid input instead of quitting.
+SOLO = os.environ.get("CMT_SOLO") == "1"
 
 # How long "no tags found" stays on the screen.
 NOT_FOUND_SECONDS = 2
@@ -102,9 +109,15 @@ def main() -> None:
             showing = False
             continue
         word = line.strip()
-        if not word:
+        if not word and not SOLO:
             break
+        if not word or word.lower() in UNAVAILABLE:
+            display.flash(2)
+            showing = False
+            continue
         if word.lower() in KEYWORDS:
+            display.flash(1)
+            showing = False
             create(conn, word.lower())
             continue
         entry = search.find(conn, word)

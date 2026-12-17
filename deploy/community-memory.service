@@ -12,6 +12,7 @@ Conflicts=getty@tty1.service
 User=atf
 WorkingDirectory=/home/atf/community-memory
 Environment=CMT_DISPLAY=epaper
+Environment=CMT_SOLO=1
 Environment=PYTHONUNBUFFERED=1
 ExecStart=/home/atf/community-memory/.venv/bin/python app.py
 StandardInput=tty
